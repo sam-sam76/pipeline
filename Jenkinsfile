@@ -1,8 +1,7 @@
 pipeline {
     agent any
     environment {
-        PYTHON = 'C:/Users/saman/AppData/Local/Programs/Python/Python313/python.exe'
-    }
+PYTHON = 'C:/Users/saman/AppData/Local/Python/bin/python.exe'    }
     stages {
         stage('Checkout') {
             steps { checkout scm }
