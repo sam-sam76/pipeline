@@ -1,41 +1,30 @@
 pipeline {
     agent any
-
     environment {
-        REGISTRY = "localhost:5000"
-        IMAGE_NAME = "abh-app"
+        PYTHON = 'C:/Users/saman/AppData/Local/Programs/Python/Python313/python.exe'
     }
-
     stages {
-        stage('1. Checkout Code') {
+        stage('Checkout') {
+            steps { checkout scm }
+        }
+        stage('Build') {
             steps {
-                checkout scm
+                echo 'Checking Python application'
+                bat '"%PYTHON%" -m py_compile app.py'
             }
         }
-
-        stage('2. Application Build & Test') {
+        stage('Test') {
             steps {
-                bat 'C:\\Users\saman\AppData\Local\Microsoft\WindowsApps\python.exe app.py'
+                echo 'Executing automated tests'
+                bat '"%PYTHON%" -m unittest app'
             }
         }
-
-        stage('3. Build & Tag Docker Image') {
-            steps {
-                bat "docker build -t ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} ."
-            }
-        }
-
-        stage('4. Push Image to Registry') {
-            steps {
-                bat "docker push ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER}"
-               
-            }
+        stage('Run Application') {
+            steps { bat '"%PYTHON%" app.py' }
         }
     }
-
     post {
-        success {
-            echo "Pipeline succeeded! Image ${REGISTRY}/${IMAGE_NAME}:${BUILD_NUMBER} is available locally and in the registry."
-        }
+        success { echo 'CI Pipeline completed successfully' }
+        failure { echo 'CI Pipeline failed' }
     }
 }
